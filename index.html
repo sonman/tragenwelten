@@ -92,6 +92,12 @@
           Kaufdatum
           <input type="date" name="kaufdatum" required>
         </label>
+        <label>
+          Zahlungsart
+          <select name="kaufzahlungsart" required>
+            <option value="" disabled selected>Bitte wählen</option>
+          </select>
+        </label>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-close="modal-add">Abbrechen</button>
           <button type="submit" class="btn btn-primary">Speichern</button>
@@ -140,7 +146,7 @@
         </label>
         <label>
           Zahlungsart
-          <select name="zahlungsart" required>
+          <select name="verkaufzahlungsart" required>
             <option value="" disabled selected>Bitte wählen</option>
           </select>
         </label>

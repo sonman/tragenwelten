@@ -7,7 +7,7 @@ Eine installierbare Progressive Web App für ein Pixel 6, die ein Babytragen-Inv
 - **Inventar**: Artikel nach Kaufdatum sortiert (älteste zuerst), nur mit gesetztem `showapp`
 - **Details**: Alle Felder anzeigen, Verkaufsfelder nur bei Status `verkauft`
 - **Status-Flow**: gekauft → erhalten → gereinigt → verpackt → online → verkauft
-- **Neuer Artikel**: Modal mit Name, Kaufpreis, Plattform und Datum
+- **Neuer Artikel**: Modal mit Name, Kaufpreis, Plattform, Datum und Zahlungsart
 - **Verkauf**: Modal bei Statuswechsel auf `verkauft`
 - **Ausblenden**: Entfernt `showapp` im Sheet (kein Löschen)
 
@@ -35,11 +35,11 @@ tragenwelt/
 1. Erstelle ein Google Sheet mit dem Tab **`Artikel`** (oder passe den Namen in der Config an).
 2. Zeile 1 enthält die Spaltenüberschriften:
 
-   | A | B | C | D | E | F | G | H | I | J | K |
-   |---|---|---|---|---|---|---|---|---|---|---|
-   | id | name | kaufdatum | kaufplatform | kaufpreis | status | verkaufdatum | verkaufpreis | verkaufplatform | zahlungsart | showapp |
+   | A | B | C | D | E | F | G | H | I | J | K | L |
+   |---|---|---|---|---|---|---|---|---|---|---|---|
+   | id | name | kaufdatum | kaufplatform | kaufpreis | kaufzahlungsart | status | verkaufdatum | verkaufpreis | verkaufplatform | verkaufzahlungsart | showapp |
 
-`zahlungsart` gilt bei Status `verkauft`. Erlaubte Werte: `Vinted Direkt`, `Überweisung`, `PapPal Waren`, `Kleinanzeigen Direkt`.
+`kaufzahlungsart` wird beim Anlegen (Status `gekauft`) gesetzt, `verkaufzahlungsart` beim Verkauf. Erlaubte Werte: `Vinted Direkt`, `Überweisung`, `PapPal Waren`, `Kleinanzeigen Direkt`.
 
 3. Daten ab Zeile 2 eintragen. `showapp` = `x` zeigt den Artikel in der App.
 4. Die **Spreadsheet ID** findest du in der URL:

@@ -108,7 +108,7 @@ export async function updateSale(rowNumber, saleData) {
     verkaufdatum: saleData.verkaufdatum,
     verkaufpreis: saleData.verkaufpreis,
     verkaufplatform: saleData.verkaufplatform,
-    zahlungsart: saleData.zahlungsart,
+    verkaufzahlungsart: saleData.verkaufzahlungsart,
   });
 }
 

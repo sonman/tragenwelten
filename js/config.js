@@ -71,11 +71,12 @@ export const COLUMNS = [
   'kaufdatum',
   'kaufplatform',
   'kaufpreis',
+  'kaufzahlungsart',
   'status',
   'verkaufdatum',
   'verkaufpreis',
   'verkaufplatform',
-  'zahlungsart',
+  'verkaufzahlungsart',
   'showapp',
 ];
 
@@ -112,9 +113,10 @@ export const FIELD_LABELS = {
   kaufdatum: 'Kaufdatum',
   kaufplatform: 'Kaufplattform',
   kaufpreis: 'Kaufpreis',
+  kaufzahlungsart: 'Kaufzahlungsart',
   status: 'Status',
   verkaufdatum: 'Verkaufdatum',
   verkaufpreis: 'Verkaufpreis',
   verkaufplatform: 'Verkaufsplattform',
-  zahlungsart: 'Zahlungsart',
+  verkaufzahlungsart: 'Verkaufzahlungsart',
 };

@@ -217,6 +217,7 @@ function renderDetails() {
     renderField(FIELD_LABELS.kaufdatum, formatDateDisplay(item.kaufdatum)),
     renderField(FIELD_LABELS.kaufplatform, item.kaufplatform || '—'),
     renderField(FIELD_LABELS.kaufpreis, formatEuro(item.kaufpreis)),
+    renderField(FIELD_LABELS.kaufzahlungsart, item.kaufzahlungsart || '—'),
     renderField(FIELD_LABELS.status, item.status || '—', {
       html: statusBadgeHtml(item.status),
       colored: false,
@@ -228,7 +229,7 @@ function renderDetails() {
       renderField(FIELD_LABELS.verkaufdatum, formatDateDisplay(item.verkaufdatum)),
       renderField(FIELD_LABELS.verkaufpreis, formatEuro(item.verkaufpreis)),
       renderField(FIELD_LABELS.verkaufplatform, item.verkaufplatform || '—'),
-      renderField(FIELD_LABELS.zahlungsart, item.zahlungsart || '—')
+      renderField(FIELD_LABELS.verkaufzahlungsart, item.verkaufzahlungsart || '—')
     );
   }
 
@@ -274,14 +275,18 @@ function resetAddForm() {
   els.formAdd.elements.kaufplatform.value = 'Kleinanzeigen';
 }
 
-function fillPaymentMethods() {
-  const select = els.formSell.elements.zahlungsart;
+function fillPaymentSelect(select) {
   PAYMENT_METHODS.forEach((method) => {
     const option = document.createElement('option');
     option.value = method;
     option.textContent = method;
     select.appendChild(option);
   });
+}
+
+function fillPaymentMethods() {
+  fillPaymentSelect(els.formAdd.elements.kaufzahlungsart);
+  fillPaymentSelect(els.formSell.elements.verkaufzahlungsart);
 }
 
 function resetSellForm() {
@@ -351,8 +356,9 @@ async function handleAddItem(event) {
   const kaufpreis = toGermanDecimal(formData.get('kaufpreis'));
   const kaufplatform = String(formData.get('kaufplatform') || '').trim();
   const kaufdatum = isoToGermanDate(String(formData.get('kaufdatum') || ''));
+  const kaufzahlungsart = String(formData.get('kaufzahlungsart') || '').trim();
 
-  if (!name || !kaufpreis || !kaufplatform || !kaufdatum) {
+  if (!name || !kaufpreis || !kaufplatform || !kaufdatum || !PAYMENT_METHODS.includes(kaufzahlungsart)) {
     showToast('Bitte alle Felder ausfüllen.');
     return;
   }
@@ -365,11 +371,12 @@ async function handleAddItem(event) {
       kaufdatum,
       kaufplatform,
       kaufpreis,
+      kaufzahlungsart,
       status: 'gekauft',
       verkaufdatum: '',
       verkaufpreis: '',
       verkaufplatform: '',
-      zahlungsart: '',
+      verkaufzahlungsart: '',
       showapp: 'x',
     };
 
@@ -434,15 +441,15 @@ async function handleSellItem(event) {
   const verkaufdatum = isoToGermanDate(String(formData.get('verkaufdatum') || ''));
   const verkaufpreis = toGermanDecimal(formData.get('verkaufpreis'));
   const verkaufplatform = String(formData.get('verkaufplatform') || '').trim();
-  const zahlungsart = String(formData.get('zahlungsart') || '').trim();
+  const verkaufzahlungsart = String(formData.get('verkaufzahlungsart') || '').trim();
 
-  if (!verkaufdatum || !verkaufpreis || !verkaufplatform || !PAYMENT_METHODS.includes(zahlungsart)) {
+  if (!verkaufdatum || !verkaufpreis || !verkaufplatform || !PAYMENT_METHODS.includes(verkaufzahlungsart)) {
     showToast('Bitte alle Verkaufsfelder ausfüllen.');
     return;
   }
 
   await withLoading(async () => {
-    await updateSale(item._row, { verkaufdatum, verkaufpreis, verkaufplatform, zahlungsart });
+    await updateSale(item._row, { verkaufdatum, verkaufpreis, verkaufplatform, verkaufzahlungsart });
     closeModal(els.modalSell);
     state.pendingStatus = null;
     await refreshItems();
