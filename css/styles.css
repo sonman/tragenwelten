@@ -339,11 +339,23 @@ body {
   overflow-wrap: anywhere;
 }
 
+.item-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
 .item-price {
   font-size: 0.95rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+
+.item-price-buy { color: #c62828; }
+.item-price-sell { color: #000; }
+.item-price-revenue { color: var(--status-verkauft); }
 
 .status-badge {
   display: inline-flex;

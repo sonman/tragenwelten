@@ -89,16 +89,30 @@ function parseEuroCents(value) {
   return negative ? -cents : cents;
 }
 
-export function formatEuro(value) {
-  if (value === '' || value == null) return '—';
-  const cents = parseEuroCents(value);
-  if (cents == null) return '—';
-  if (!Number.isFinite(cents)) return `${value} €`;
+function formatCents(cents) {
   const fractionDigits = cents % 100 === 0 ? 0 : 2;
   return `${(cents / 100).toLocaleString('de-DE', {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   })} €`;
+}
+
+export function formatEuro(value) {
+  if (value === '' || value == null) return '—';
+  const cents = parseEuroCents(value);
+  if (cents == null) return '—';
+  if (!Number.isFinite(cents)) return `${value} €`;
+  return formatCents(cents);
+}
+
+export function formatRevenue(kaufpreis, verkaufpreis) {
+  if (kaufpreis === '' || kaufpreis == null || verkaufpreis === '' || verkaufpreis == null) return '—';
+  const buy = parseEuroCents(kaufpreis);
+  const sell = parseEuroCents(verkaufpreis);
+  if (!Number.isFinite(buy) || !Number.isFinite(sell)) return '—';
+  const revenue = sell - buy;
+  const sign = revenue > 0 ? '+' : revenue < 0 ? '-' : '';
+  return `${sign}${formatCents(Math.abs(revenue))}`;
 }
 
 export function getNextStatus(current) {

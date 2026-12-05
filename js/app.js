@@ -12,6 +12,7 @@ import {
   formatDateShort,
   formatDateDisplay,
   formatEuro,
+  formatRevenue,
   getNextStatus,
   isVisibleInApp,
   filterByStatus,
@@ -182,11 +183,20 @@ function renderInventory() {
     const li = document.createElement('li');
     li.className = 'inventory-item';
     li.dataset.id = item.id;
+    const salePrices = item.status === 'verkauft'
+      ? `
+        <span class="item-price item-price-sell">${escapeHtml(formatEuro(item.verkaufpreis))}</span>
+        <span class="item-price item-price-revenue">${escapeHtml(formatRevenue(item.kaufpreis, item.verkaufpreis))}</span>
+      `
+      : '';
     li.innerHTML = `
       <span class="item-index">#${escapeHtml(item.id)}</span>
       <span class="item-date">${escapeHtml(formatDateShort(item.kaufdatum))}</span>
       <span class="item-name">${escapeHtml(item.name || '')}</span>
-      <span class="item-price">${escapeHtml(formatEuro(item.kaufpreis))}</span>
+      <span class="item-prices">
+        <span class="item-price item-price-buy">${escapeHtml(formatEuro(item.kaufpreis))}</span>
+        ${salePrices}
+      </span>
       ${statusBadgeHtml(item.status)}
     `;
     li.addEventListener('click', () => openDetails(item.id));
