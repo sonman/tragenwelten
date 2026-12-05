@@ -33,6 +33,8 @@ const state = {
   selectedId: null,
   pendingStatus: null,
   statusFilter: '',
+  searchQuery: '',
+  detailsReturnTo: 'inventory',
 };
 
 const els = {
@@ -48,6 +50,12 @@ const els = {
   statusFilters: document.getElementById('status-filters'),
   btnAdd: document.getElementById('btn-add'),
   btnWash: document.getElementById('btn-wash'),
+  btnSearch: document.getElementById('btn-search'),
+  screenSearch: document.getElementById('screen-search'),
+  btnSearchBack: document.getElementById('btn-search-back'),
+  searchInput: document.getElementById('search-input'),
+  searchList: document.getElementById('search-list'),
+  searchEmpty: document.getElementById('search-empty'),
   btnBack: document.getElementById('btn-back'),
   detailsTitle: document.getElementById('details-title'),
   detailsFields: document.getElementById('details-fields'),
@@ -103,11 +111,17 @@ function getVisibleItems() {
 function showScreen(name) {
   hide(els.authScreen);
   hide(els.screenInventory);
+  hide(els.screenSearch);
   hide(els.screenDetails);
 
   if (name === 'auth') show(els.authScreen);
   if (name === 'inventory') show(els.screenInventory);
+  if (name === 'search') show(els.screenSearch);
   if (name === 'details') show(els.screenDetails);
+}
+
+function isScreenActive(screen) {
+  return !screen.classList.contains('hidden');
 }
 
 function statusBadgeHtml(status) {
@@ -186,28 +200,74 @@ function renderInventory() {
   hide(els.inventoryEmpty);
 
   items.forEach((item) => {
-    const li = document.createElement('li');
-    li.className = 'inventory-item';
-    li.dataset.id = item.id;
-    const salePrices = item.status === 'verkauft'
-      ? `
-        <span class="item-price item-price-sell">${escapeHtml(formatEuro(item.verkaufpreis))}</span>
-        <span class="item-price item-price-revenue">${escapeHtml(formatRevenue(item.kaufpreis, item.verkaufpreis))}</span>
-      `
-      : '';
-    li.innerHTML = `
-      <span class="item-index">#${escapeHtml(item.id)}</span>
-      <span class="item-date">${escapeHtml(formatDateShort(item.kaufdatum))}</span>
-      <span class="item-name">${escapeHtml(item.name || '')}</span>
-      <span class="item-prices">
-        <span class="item-price item-price-buy">${escapeHtml(formatEuro(item.kaufpreis))}</span>
-        ${salePrices}
-      </span>
-      ${statusBadgeHtml(item.status)}
-    `;
-    li.addEventListener('click', () => openDetails(item.id));
-    els.inventoryList.appendChild(li);
+    els.inventoryList.appendChild(createItemRow(item, () => openDetails(item.id, 'inventory')));
   });
+}
+
+function createItemRow(item, onClick) {
+  const li = document.createElement('li');
+  li.className = 'inventory-item';
+  li.dataset.id = item.id;
+  const salePrices = item.status === 'verkauft'
+    ? `
+      <span class="item-price item-price-sell">${escapeHtml(formatEuro(item.verkaufpreis))}</span>
+      <span class="item-price item-price-revenue">${escapeHtml(formatRevenue(item.kaufpreis, item.verkaufpreis))}</span>
+    `
+    : '';
+  li.innerHTML = `
+    <span class="item-index">#${escapeHtml(item.id)}</span>
+    <span class="item-date">${escapeHtml(formatDateShort(item.kaufdatum))}</span>
+    <span class="item-name">${escapeHtml(item.name || '')}</span>
+    <span class="item-prices">
+      <span class="item-price item-price-buy">${escapeHtml(formatEuro(item.kaufpreis))}</span>
+      ${salePrices}
+    </span>
+    ${statusBadgeHtml(item.status)}
+  `;
+  li.addEventListener('click', onClick);
+  return li;
+}
+
+function normalizeSearch(text) {
+  return String(text || '').trim().toLocaleLowerCase('de');
+}
+
+function renderSearch() {
+  const query = normalizeSearch(state.searchQuery);
+  els.searchList.innerHTML = '';
+
+  if (!query) {
+    hide(els.searchEmpty);
+    return;
+  }
+
+  const matches = sortById(
+    state.items.filter((item) => normalizeSearch(item.name).includes(query))
+  );
+
+  if (!matches.length) {
+    show(els.searchEmpty);
+    return;
+  }
+
+  hide(els.searchEmpty);
+  matches.forEach((item) => {
+    els.searchList.appendChild(createItemRow(item, () => openDetails(item.id, 'search')));
+  });
+}
+
+function openSearch() {
+  state.searchQuery = '';
+  els.searchInput.value = '';
+  renderSearch();
+  showScreen('search');
+  // Focus during the tap so the mobile keyboard opens with the screen.
+  els.searchInput.focus();
+}
+
+function handleSearchInput() {
+  state.searchQuery = els.searchInput.value;
+  renderSearch();
 }
 
 function renderField(label, value, options = {}) {
@@ -250,6 +310,7 @@ function renderDetails() {
   }
 
   els.detailsFields.innerHTML = fields.join('');
+  els.btnHide.classList.toggle('hidden', !isVisibleInApp(item));
 
   const nextStatus = getNextStatus(item.status);
   STATUS_ORDER.forEach((status) => els.btnNextStatus.classList.remove(`status-${status}`));
@@ -264,10 +325,22 @@ function renderDetails() {
   }
 }
 
-function openDetails(id) {
+function openDetails(id, returnTo) {
   state.selectedId = id;
+  state.detailsReturnTo = returnTo;
+  els.searchInput.blur();
   renderDetails();
   showScreen('details');
+}
+
+function closeDetails() {
+  state.selectedId = null;
+  if (state.detailsReturnTo === 'search') {
+    renderSearch();
+    showScreen('search');
+  } else {
+    showScreen('inventory');
+  }
 }
 
 function openModal(modal) {
@@ -320,6 +393,9 @@ function resetSellForm() {
 async function refreshItems() {
   state.items = await getAllItems();
   renderInventory();
+  if (isScreenActive(els.screenSearch)) {
+    renderSearch();
+  }
   if (state.selectedId) {
     renderDetails();
   }
@@ -499,11 +575,14 @@ function bindEvents() {
 
   els.btnAdd.addEventListener('click', openAddModal);
   els.btnWash.addEventListener('click', openWashModal);
-
-  els.btnBack.addEventListener('click', () => {
-    state.selectedId = null;
+  els.btnSearch.addEventListener('click', openSearch);
+  els.btnSearchBack.addEventListener('click', () => {
+    els.searchInput.blur();
     showScreen('inventory');
   });
+  els.searchInput.addEventListener('input', handleSearchInput);
+
+  els.btnBack.addEventListener('click', closeDetails);
 
   els.btnHide.addEventListener('click', handleHideItem);
   els.btnHideConfirm.addEventListener('click', confirmHideItem);

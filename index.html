@@ -38,6 +38,12 @@
         <p id="inventory-empty" class="empty-state hidden">Noch keine Einträge.</p>
       </main>
       <div class="fab-group">
+        <button type="button" id="btn-search" class="fab fab-search" aria-label="Suchen">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-4-4"></path>
+          </svg>
+        </button>
         <button type="button" id="btn-add" class="fab" aria-label="Neuen Artikel hinzufügen">+</button>
         <button type="button" id="btn-wash" class="fab fab-wash" aria-label="Neuen Waschgang hinzufügen">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -50,6 +56,17 @@
           </svg>
         </button>
       </div>
+    </section>
+
+    <section id="screen-search" class="screen hidden">
+      <header class="app-header with-back">
+        <button type="button" id="btn-search-back" class="icon-btn" aria-label="Zurück">←</button>
+        <input type="search" id="search-input" class="search-input" placeholder="Name suchen…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Name suchen">
+      </header>
+      <main class="screen-body">
+        <ul id="search-list" class="inventory-list"></ul>
+        <p id="search-empty" class="empty-state hidden">Keine Treffer.</p>
+      </main>
     </section>
 
     <section id="screen-details" class="screen hidden">
