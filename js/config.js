@@ -62,6 +62,7 @@ export const CONFIG = {
   get SHEET_NAME() {
     return fromStorage('tragenwelt_sheet_name', defaults.SHEET_NAME);
   },
+  WASH_SHEET_NAME: 'Waschgänge',
   SCOPES: `${defaults.SCOPES} https://www.googleapis.com/auth/userinfo.email`,
 };
 

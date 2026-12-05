@@ -112,6 +112,20 @@ export async function updateSale(rowNumber, saleData) {
   });
 }
 
+export async function appendWash(date) {
+  const sheet = `'${CONFIG.WASH_SHEET_NAME}'`;
+  const data = await apiFetch(`/values/${encodeURIComponent(`${sheet}!A2:A`)}`);
+  const ids = (data.values || []).map(([id]) => ({ id }));
+
+  await apiFetch(
+    `/values/${encodeURIComponent(`${sheet}!A2:B`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ values: [[getNextId(ids), date]] }),
+    }
+  );
+}
+
 export function getNextId(items) {
   const maxId = items.reduce((max, item) => {
     const id = Number.parseInt(String(item.id), 10);

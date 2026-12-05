@@ -57,6 +57,19 @@ export function todayIso() {
   return germanDateToIso(formatGermanDate(new Date()));
 }
 
+export function nowIsoDateTime() {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  return `${todayIso()}T${hours}:${minutes}`;
+}
+
+export function isoToGermanDateTime(iso) {
+  if (!iso) return '';
+  const [date, time = ''] = iso.split('T');
+  return `${isoToGermanDate(date)} ${time.slice(0, 5)}`.trim();
+}
+
 export function todayGerman() {
   return formatGermanDate(new Date());
 }

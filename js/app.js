@@ -6,6 +6,7 @@ import {
   hideItem,
   updateStatus,
   updateSale,
+  appendWash,
   getNextId,
 } from './sheets.js';
 import {
@@ -20,6 +21,8 @@ import {
   sortById,
   escapeHtml,
   isoToGermanDate,
+  isoToGermanDateTime,
+  nowIsoDateTime,
   toGermanDecimal,
   todayIso,
   todayGerman,
@@ -44,6 +47,7 @@ const els = {
   inventoryEmpty: document.getElementById('inventory-empty'),
   statusFilters: document.getElementById('status-filters'),
   btnAdd: document.getElementById('btn-add'),
+  btnWash: document.getElementById('btn-wash'),
   btnBack: document.getElementById('btn-back'),
   detailsTitle: document.getElementById('details-title'),
   detailsFields: document.getElementById('details-fields'),
@@ -57,6 +61,8 @@ const els = {
   formAdd: document.getElementById('form-add'),
   modalSell: document.getElementById('modal-sell'),
   formSell: document.getElementById('form-sell'),
+  modalWash: document.getElementById('modal-wash'),
+  formWash: document.getElementById('form-wash'),
 };
 
 let toastTimer = null;
@@ -275,6 +281,12 @@ function openAddModal() {
   els.formAdd.elements.name.focus();
 }
 
+function openWashModal() {
+  els.formWash.reset();
+  els.formWash.elements.date.value = nowIsoDateTime();
+  openModal(els.modalWash);
+}
+
 function closeModal(modal) {
   hide(modal);
 }
@@ -398,6 +410,22 @@ async function handleAddItem(event) {
   });
 }
 
+async function handleAddWash(event) {
+  event.preventDefault();
+  const date = isoToGermanDateTime(String(new FormData(els.formWash).get('date') || ''));
+
+  if (!date) {
+    showToast('Bitte Datum ausfüllen.');
+    return;
+  }
+
+  await withLoading(async () => {
+    await appendWash(date);
+    closeModal(els.modalWash);
+    showToast('Waschgang gespeichert.');
+  });
+}
+
 function handleHideItem() {
   const item = getSelectedItem();
   if (!item) return;
@@ -470,6 +498,7 @@ function bindEvents() {
   els.btnSignIn.addEventListener('click', handleSignIn);
 
   els.btnAdd.addEventListener('click', openAddModal);
+  els.btnWash.addEventListener('click', openWashModal);
 
   els.btnBack.addEventListener('click', () => {
     state.selectedId = null;
@@ -482,6 +511,7 @@ function bindEvents() {
 
   els.formAdd.addEventListener('submit', handleAddItem);
   els.formSell.addEventListener('submit', handleSellItem);
+  els.formWash.addEventListener('submit', handleAddWash);
 
   document.querySelectorAll('[data-close]').forEach((element) => {
     element.addEventListener('click', () => {
