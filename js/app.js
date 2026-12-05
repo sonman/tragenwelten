@@ -693,6 +693,11 @@ function bindEvents() {
   els.formSell.addEventListener('submit', handleSellItem);
   els.formWash.addEventListener('submit', handleAddWash);
 
+  document.querySelectorAll('.modal-form').forEach((form) => {
+    // `invalid` does not bubble, so listen in the capture phase.
+    form.addEventListener('invalid', () => showToast('Bitte alle Felder ausfüllen.'), true);
+  });
+
   document.querySelectorAll('[data-close]').forEach((element) => {
     element.addEventListener('click', () => {
       const modalId = element.dataset.close;
