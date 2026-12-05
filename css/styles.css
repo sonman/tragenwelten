@@ -319,6 +319,30 @@ body {
   transform: scale(0.985);
 }
 
+.inventory-item-search {
+  grid-template-columns: 36px 1fr auto auto;
+}
+
+.item-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.item-copy:active {
+  transform: scale(0.92);
+}
+
 .item-index {
   font-size: 0.85rem;
   font-weight: 700;

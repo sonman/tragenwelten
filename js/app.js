@@ -204,10 +204,16 @@ function renderInventory() {
   });
 }
 
-function createItemRow(item, onClick) {
+function createItemRow(item, onClick, { onCopy } = {}) {
   const li = document.createElement('li');
-  li.className = 'inventory-item';
+  li.className = onCopy ? 'inventory-item inventory-item-search' : 'inventory-item';
   li.dataset.id = item.id;
+  const leading = onCopy
+    ? '<button type="button" class="item-copy" aria-label="Als neue Trage anlegen">+</button>'
+    : `
+      <span class="item-index">#${escapeHtml(item.id)}</span>
+      <span class="item-date">${escapeHtml(formatDateShort(item.kaufdatum))}</span>
+    `;
   const salePrices = item.status === 'verkauft'
     ? `
       <span class="item-price item-price-sell">${escapeHtml(formatEuro(item.verkaufpreis))}</span>
@@ -215,8 +221,7 @@ function createItemRow(item, onClick) {
     `
     : '';
   li.innerHTML = `
-    <span class="item-index">#${escapeHtml(item.id)}</span>
-    <span class="item-date">${escapeHtml(formatDateShort(item.kaufdatum))}</span>
+    ${leading}
     <span class="item-name">${escapeHtml(item.name || '')}</span>
     <span class="item-prices">
       <span class="item-price item-price-buy">${escapeHtml(formatEuro(item.kaufpreis))}</span>
@@ -225,6 +230,12 @@ function createItemRow(item, onClick) {
     ${statusBadgeHtml(item.status)}
   `;
   li.addEventListener('click', onClick);
+  if (onCopy) {
+    li.querySelector('.item-copy').addEventListener('click', (event) => {
+      event.stopPropagation();
+      onCopy();
+    });
+  }
   return li;
 }
 
@@ -252,7 +263,9 @@ function renderSearch() {
 
   hide(els.searchEmpty);
   matches.forEach((item) => {
-    els.searchList.appendChild(createItemRow(item, () => openDetails(item.id, 'search')));
+    els.searchList.appendChild(createItemRow(item, () => openDetails(item.id, 'search'), {
+      onCopy: () => openAddModal(item.name || ''),
+    }));
   });
 }
 
@@ -347,8 +360,9 @@ function openModal(modal) {
   show(modal);
 }
 
-function openAddModal() {
+function openAddModal(name = '') {
   resetAddForm();
+  els.formAdd.elements.name.value = name;
   openModal(els.modalAdd);
   // Focus during the tap so the mobile keyboard opens with the dialog.
   els.formAdd.elements.name.focus();
@@ -573,7 +587,7 @@ async function handleSellItem(event) {
 function bindEvents() {
   els.btnSignIn.addEventListener('click', handleSignIn);
 
-  els.btnAdd.addEventListener('click', openAddModal);
+  els.btnAdd.addEventListener('click', () => openAddModal());
   els.btnWash.addEventListener('click', openWashModal);
   els.btnSearch.addEventListener('click', openSearch);
   els.btnSearchBack.addEventListener('click', () => {
