@@ -6,6 +6,7 @@ import {
   hideItem,
   updateStatus,
   updateSale,
+  updateItemCells,
   appendWash,
   getNextId,
 } from './sheets.js';
@@ -20,6 +21,8 @@ import {
   countByStatus,
   sortById,
   escapeHtml,
+  euroToInputValue,
+  germanDateToIso,
   isoToGermanDate,
   isoToGermanDateTime,
   nowIsoDateTime,
@@ -59,6 +62,10 @@ const els = {
   btnBack: document.getElementById('btn-back'),
   detailsTitle: document.getElementById('details-title'),
   detailsFields: document.getElementById('details-fields'),
+  btnEdit: document.getElementById('btn-edit'),
+  modalEdit: document.getElementById('modal-edit'),
+  formEdit: document.getElementById('form-edit'),
+  editSaleFields: document.getElementById('edit-sale-fields'),
   btnHide: document.getElementById('btn-hide'),
   btnHideConfirm: document.getElementById('btn-hide-confirm'),
   modalHide: document.getElementById('modal-hide'),
@@ -396,6 +403,8 @@ function fillPaymentSelect(select) {
 function fillPaymentMethods() {
   fillPaymentSelect(els.formAdd.elements.kaufzahlungsart);
   fillPaymentSelect(els.formSell.elements.verkaufzahlungsart);
+  fillPaymentSelect(els.formEdit.elements.kaufzahlungsart);
+  fillPaymentSelect(els.formEdit.elements.verkaufzahlungsart);
 }
 
 function resetSellForm() {
@@ -516,6 +525,82 @@ async function handleAddWash(event) {
   });
 }
 
+function setSelectValue(select, value) {
+  select.querySelectorAll('option[data-extra]').forEach((option) => option.remove());
+  const known = [...select.options].some((option) => option.value === value);
+  if (value && !known) {
+    // Keep values from the sheet that are not in the predefined list.
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    option.dataset.extra = '';
+    select.appendChild(option);
+  }
+  select.value = value;
+}
+
+function openEditModal() {
+  const item = getSelectedItem();
+  if (!item) return;
+
+  const { elements } = els.formEdit;
+  els.formEdit.reset();
+  elements.name.value = item.name || '';
+  elements.kaufpreis.value = euroToInputValue(item.kaufpreis);
+  setSelectValue(elements.kaufplatform, item.kaufplatform || '');
+  elements.kaufdatum.value = germanDateToIso(item.kaufdatum);
+  setSelectValue(elements.kaufzahlungsart, item.kaufzahlungsart || '');
+
+  const sold = item.status === 'verkauft';
+  els.editSaleFields.disabled = !sold;
+  els.editSaleFields.classList.toggle('hidden', !sold);
+  if (sold) {
+    elements.verkaufdatum.value = germanDateToIso(item.verkaufdatum);
+    elements.verkaufpreis.value = euroToInputValue(item.verkaufpreis);
+    setSelectValue(elements.verkaufplatform, item.verkaufplatform || '');
+    setSelectValue(elements.verkaufzahlungsart, item.verkaufzahlungsart || '');
+  }
+
+  openModal(els.modalEdit);
+}
+
+async function handleEditItem(event) {
+  event.preventDefault();
+  const item = getSelectedItem();
+  if (!item) return;
+
+  const formData = new FormData(els.formEdit);
+  const text = (key) => String(formData.get(key) || '').trim();
+  const updates = {
+    name: text('name'),
+    kaufdatum: isoToGermanDate(text('kaufdatum')),
+    kaufplatform: text('kaufplatform'),
+    kaufpreis: toGermanDecimal(formData.get('kaufpreis')),
+    kaufzahlungsart: text('kaufzahlungsart'),
+  };
+
+  if (!els.editSaleFields.disabled) {
+    Object.assign(updates, {
+      verkaufdatum: isoToGermanDate(text('verkaufdatum')),
+      verkaufpreis: toGermanDecimal(formData.get('verkaufpreis')),
+      verkaufplatform: text('verkaufplatform'),
+      verkaufzahlungsart: text('verkaufzahlungsart'),
+    });
+  }
+
+  if (Object.values(updates).some((value) => !value)) {
+    showToast('Bitte alle Felder ausfüllen.');
+    return;
+  }
+
+  await withLoading(async () => {
+    await updateItemCells(item._row, updates);
+    closeModal(els.modalEdit);
+    await refreshItems();
+    showToast('Änderungen gespeichert.');
+  });
+}
+
 function handleHideItem() {
   const item = getSelectedItem();
   if (!item) return;
@@ -598,6 +683,8 @@ function bindEvents() {
 
   els.btnBack.addEventListener('click', closeDetails);
 
+  els.btnEdit.addEventListener('click', openEditModal);
+  els.formEdit.addEventListener('submit', handleEditItem);
   els.btnHide.addEventListener('click', handleHideItem);
   els.btnHideConfirm.addEventListener('click', confirmHideItem);
   els.btnNextStatus.addEventListener('click', handleNextStatus);

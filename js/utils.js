@@ -118,6 +118,13 @@ export function formatEuro(value) {
   return formatCents(cents);
 }
 
+export function euroToInputValue(value) {
+  if (value === '' || value == null) return '';
+  const cents = parseEuroCents(value);
+  if (!Number.isFinite(cents)) return '';
+  return String(cents / 100);
+}
+
 export function formatRevenue(kaufpreis, verkaufpreis) {
   if (kaufpreis === '' || kaufpreis == null || verkaufpreis === '' || verkaufpreis == null) return '—';
   const buy = parseEuroCents(kaufpreis);
