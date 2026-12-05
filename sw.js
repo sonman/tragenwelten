@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tragenwelt-v9';
+const CACHE_NAME = 'tragenwelt-v10';
 const ASSETS = [
   './',
   './index.html',
